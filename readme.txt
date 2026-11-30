@@ -2,7 +2,7 @@
 Contributors:      fueled, 10up, dkotter, jeffpaul
 Tags:              ai, ollama, llm, local-ai, connector
 Requires at least: 7.0
-Tested up to:      7.1
+Tested up to:      7.2
 Stable tag:        1.4.0
 Requires PHP:      8.2
 License:           GPL-2.0-or-later
