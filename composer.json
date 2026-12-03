@@ -34,7 +34,7 @@
         "slevomat/coding-standard": "^8.20",
         "szepeviktor/phpstan-wordpress": "^2.0.2",
         "wp-coding-standards/wpcs": "^3.4.1",
-        "wp-phpunit/wp-phpunit": "^6.5",
+        "wp-phpunit/wp-phpunit": "^7.1",
         "yoast/phpunit-polyfills": "^4.0"
     },
     "suggest": {
