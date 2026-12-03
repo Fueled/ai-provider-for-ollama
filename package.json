@@ -41,7 +41,7 @@
     "@wordpress/prettier-config": "^5.0.0",
     "@wordpress/scripts": "^37.2.0",
     "filenamify": "^7.0.3",
-    "typescript": "^5.9.3",
+    "typescript": "^7.0.2",
     "webpack-remove-empty-scripts": "^1.1.1"
   },
   "dependencies": {
