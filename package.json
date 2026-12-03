@@ -38,7 +38,7 @@
     "@types/react-dom": "^18.3.7",
     "@wordpress/e2e-test-utils-playwright": "^2.0.0",
     "@wordpress/env": "^12.2.0",
-    "@wordpress/prettier-config": "^4.54.0",
+    "@wordpress/prettier-config": "^5.0.0",
     "@wordpress/scripts": "^37.2.0",
     "filenamify": "^7.0.3",
     "typescript": "^5.9.3",
