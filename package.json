@@ -45,7 +45,7 @@
     "webpack-remove-empty-scripts": "^1.1.1"
   },
   "dependencies": {
-    "@wordpress/api-fetch": "^7.40.0",
+    "@wordpress/api-fetch": "^8.0.0",
     "@wordpress/i18n": "^6.13.0",
     "react": "^18.3.1"
   },
