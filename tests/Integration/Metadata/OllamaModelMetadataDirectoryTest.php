@@ -11,6 +11,7 @@ use Fueled\AiProviderForOllama\Tests\Integration\Mocks\MockHttpTransporter;
 use PHPUnit\Framework\TestCase;
 use WordPress\AiClient\Messages\DTO\MessagePart;
 use WordPress\AiClient\Messages\DTO\UserMessage;
+use WordPress\AiClient\Messages\Enums\ModalityEnum;
 use WordPress\AiClient\Providers\Http\DTO\ApiKeyRequestAuthentication;
 use WordPress\AiClient\Providers\Http\DTO\Response;
 use WordPress\AiClient\Providers\Http\Exception\ResponseException;
@@ -45,8 +46,17 @@ class OllamaModelMetadataDirectoryTest extends TestCase {
 	 */
 	private MockHttpTransporter $transporter;
 
+	/**
+	 * The image-generation opt-in as it was before the test.
+	 *
+	 * @var string|false
+	 */
+	private string|false $original_image_generation_setting;
+
 	protected function setUp(): void {
 		parent::setUp();
+		$this->original_image_generation_setting = getenv( 'OLLAMA_ENABLE_IMAGE_GENERATION' );
+		putenv( 'OLLAMA_ENABLE_IMAGE_GENERATION' );
 		putenv( 'OLLAMA_HOST=http://localhost:11434' );
 		$this->transporter = new MockHttpTransporter();
 		$this->directory   = $this->make_directory( $this->transporter );
@@ -57,6 +67,11 @@ class OllamaModelMetadataDirectoryTest extends TestCase {
 		$this->directory->invalidateCaches();
 		OllamaModelDetailsCache::flush( OllamaProvider::url( '' ) );
 		putenv( 'OLLAMA_HOST' );
+		putenv(
+			false === $this->original_image_generation_setting
+				? 'OLLAMA_ENABLE_IMAGE_GENERATION'
+				: 'OLLAMA_ENABLE_IMAGE_GENERATION=' . $this->original_image_generation_setting
+		);
 		parent::tearDown();
 	}
 
@@ -470,6 +485,63 @@ class OllamaModelMetadataDirectoryTest extends TestCase {
 	// -----------------------------------------------------------------------
 
 	/**
+	 * Tests that Ollama's image flag does not expose image output by default.
+	 */
+	public function test_image_generation_models_are_hidden_by_default_but_vision_remains_available(): void {
+		$this->transporter->queue_response(
+			$this->make_tags_response(
+				array(
+					array(
+						'name'         => 'x/z-image-turbo',
+						'capabilities' => array( 'image' ),
+					),
+					array(
+						'name'         => 'llava',
+						'capabilities' => array( 'completion', 'vision' ),
+					),
+				)
+			)
+		);
+
+		$models = $this->directory->listModelMetadata();
+
+		$this->assertCount( 1, $models );
+		$this->assertSame( 'llava', $models[0]->getId() );
+		$input_modalities = $this->find_option( $models[0]->getSupportedOptions(), 'isInputModalities' );
+		$this->assertNotNull( $input_modalities );
+		$this->assertEquals(
+			array(
+				array( ModalityEnum::text() ),
+				array( ModalityEnum::text(), ModalityEnum::image() ),
+			),
+			$input_modalities->getSupportedValues()
+		);
+		$this->assertSame( 1, $this->transporter->get_request_count() );
+	}
+
+	/**
+	 * Tests that opting out does not reuse a previously cached image model list.
+	 */
+	public function test_disabling_image_generation_does_not_reuse_enabled_model_metadata(): void {
+		putenv( 'OLLAMA_ENABLE_IMAGE_GENERATION=1' );
+		$this->transporter->queue_response(
+			$this->make_tags_response(
+				array(
+					array(
+						'name'         => 'x/z-image-turbo',
+						'capabilities' => array( 'image' ),
+					),
+				)
+			)
+		);
+
+		$this->assertCount( 1, $this->directory->listModelMetadata() );
+
+		putenv( 'OLLAMA_ENABLE_IMAGE_GENERATION' );
+		$this->assertSame( array(), $this->directory->listModelMetadata() );
+	}
+
+	/**
 	 * Tests that a model with the 'image' capability is treated as an image-generation model.
 	 *
 	 * Image-generation models are included even without 'completion', and they
@@ -477,6 +549,7 @@ class OllamaModelMetadataDirectoryTest extends TestCase {
 	 * standard text-generation options (no systemInstruction, etc.).
 	 */
 	public function test_image_generation_model_detected_via_image_capability(): void {
+		putenv( 'OLLAMA_ENABLE_IMAGE_GENERATION=1' );
 		$this->transporter->queue_response( $this->make_tags_response( array( 'stable-diffusion' ) ) );
 		$this->transporter->queue_response( $this->make_show_response( array( 'image' ) ) );
 
@@ -501,6 +574,7 @@ class OllamaModelMetadataDirectoryTest extends TestCase {
 	 * Tests that an image-generation model without 'completion' is not filtered out as embedding-only.
 	 */
 	public function test_image_generation_model_without_completion_is_not_excluded(): void {
+		putenv( 'OLLAMA_ENABLE_IMAGE_GENERATION=1' );
 		$this->transporter->queue_response( $this->make_tags_response( array( 'stable-diffusion' ) ) );
 		// Only 'image' capability — no 'completion'.
 		$this->transporter->queue_response( $this->make_show_response( array( 'image' ) ) );
@@ -515,6 +589,7 @@ class OllamaModelMetadataDirectoryTest extends TestCase {
 	 * Tests that a model with both 'image' and 'completion' capabilities is treated as image-generation.
 	 */
 	public function test_image_generation_model_with_completion_capability_is_detected(): void {
+		putenv( 'OLLAMA_ENABLE_IMAGE_GENERATION=1' );
 		$this->transporter->queue_response( $this->make_tags_response( array( 'stable-diffusion' ) ) );
 		$this->transporter->queue_response( $this->make_show_response( array( 'completion', 'image' ) ) );
 
@@ -549,6 +624,7 @@ class OllamaModelMetadataDirectoryTest extends TestCase {
 	 * Tests that a model with outputModalities image-only for image-generation models.
 	 */
 	public function test_image_generation_model_has_image_output_modality(): void {
+		putenv( 'OLLAMA_ENABLE_IMAGE_GENERATION=1' );
 		$this->transporter->queue_response( $this->make_tags_response( array( 'stable-diffusion' ) ) );
 		$this->transporter->queue_response( $this->make_show_response( array( 'image' ) ) );
 

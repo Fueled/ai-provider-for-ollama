@@ -110,6 +110,23 @@ class OllamaModelMetadataDirectory extends AbstractApiBasedModelMetadataDirector
 
 	/**
 	 * {@inheritDoc}
+	 */
+	protected function getBaseCacheKey(): string {
+		// Do not reuse metadata cached under a different image-generation setting.
+		return parent::getBaseCacheKey() . ( $this->isImageGenerationEnabled() ? '_image_on' : '_image_off' );
+	}
+
+	/**
+	 * Returns whether this installation has opted in to experimental image generation.
+	 *
+	 * @return bool Whether the operator has enabled image generation.
+	 */
+	private function isImageGenerationEnabled(): bool {
+		return '1' === getenv( 'OLLAMA_ENABLE_IMAGE_GENERATION' );
+	}
+
+	/**
+	 * {@inheritDoc}
 	 *
 	 * @since 1.0.0
 	 */
@@ -273,6 +290,11 @@ class OllamaModelMetadataDirectory extends AbstractApiBasedModelMetadataDirector
 		}
 
 		$is_image_generation_model = in_array( 'image', $model_capabilities, true );
+		if ( $is_image_generation_model && ! $this->isImageGenerationEnabled() ) {
+			// Ollama may still report the model capability even when the server cannot run it.
+			// Only use the experimental runner when the operator has verified this host supports it.
+			return null;
+		}
 
 		$is_embedding_model = in_array( 'embedding', $model_capabilities, true )
 			&& ! in_array( 'completion', $model_capabilities, true );
