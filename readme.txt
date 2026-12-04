@@ -19,7 +19,7 @@ Ollama exposes an [OpenAI-compatible API](https://ollama.com/blog/openai-compati
 **Features:**
 
 * Text generation with any Ollama model
-* Image generation with supported models
+* Image input for vision-capable models; experimental image generation is opt-in
 * Embedding generation with any embedding-capable Ollama model
 * Text to speech with speech models such as phonon (Ollama 0.40.9+, Apple Silicon only)
 * Typed decisions (choice, yes/no probability, and score) with local decision models such as nimble and tev1
@@ -59,6 +59,10 @@ By default, the provider connects to `http://localhost:11434`. You can change th
 
 1. Set the `OLLAMA_HOST` environment variable (takes precedence).
 2. Go to **Settings > Ollama** in the WordPress admin and enter your host URL.
+
+= Why are image generation models not listed? =
+
+Ollama may report image generation models even when its server cannot run them. The plugin hides those models by default. If you have confirmed that your Ollama server generates images through `/api/generate`, set the `OLLAMA_ENABLE_IMAGE_GENERATION` environment variable to `1` in your PHP environment. Vision models can still take images as input without this setting.
 
 = Where do I report security bugs found in this plugin? =
 

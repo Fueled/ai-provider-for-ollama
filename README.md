@@ -80,6 +80,12 @@ $result = AiClient::prompt('Hello!')
     ->generateText();
 ```
 
+### Experimental Image Generation
+
+Image generation is off by default. [Ollama removed its experimental image runner in 0.32.6](https://github.com/ollama/ollama/releases/tag/v0.32.6), but some models still report an image-generation capability. If you have verified that your configured Ollama server can generate images through `/api/generate`, set the `OLLAMA_ENABLE_IMAGE_GENERATION` environment variable to `1` in the PHP environment. The provider will then offer models that report image generation. Recheck compatibility if you change the configured host.
+
+This setting does not affect the ability to send images to vision-capable text models.
+
 ### Text to Speech (Ollama 0.40.9+)
 
 Speech models such as [`phonon`](https://ollama.com/blog/speech-models) turn text into spoken audio through Ollama's [speech endpoint](https://docs.ollama.com/capabilities/speech). Speech models currently run on Apple Silicon Macs only.
