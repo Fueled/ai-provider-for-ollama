@@ -4,9 +4,6 @@ All notable changes to this project will be documented in this file, per [the Ke
 
 ## [Unreleased] - TBD
 
-### Fixed
-- Hide experimental image generation models by default because Ollama can list them even when its server cannot run them. Sites with a verified compatible server can opt in via `OLLAMA_ENABLE_IMAGE_GENERATION=1`.
-
 ## [1.4.0] - 2026-10-30
 **Note: This version raises the minimum required PHP version from 7.4 to 8.2.**
 
