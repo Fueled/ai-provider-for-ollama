@@ -110,19 +110,12 @@ class OllamaModelMetadataDirectory extends AbstractApiBasedModelMetadataDirector
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * @since x.x.x
 	 */
 	protected function getBaseCacheKey(): string {
-		// Do not reuse metadata cached under a different image-generation setting.
-		return parent::getBaseCacheKey() . ( $this->isImageGenerationEnabled() ? '_image_on' : '_image_off' );
-	}
-
-	/**
-	 * Returns whether this installation has opted in to experimental image generation.
-	 *
-	 * @return bool Whether the operator has enabled image generation.
-	 */
-	private function isImageGenerationEnabled(): bool {
-		return '1' === getenv( 'OLLAMA_ENABLE_IMAGE_GENERATION' );
+		// Older cached listings can still advertise unsupported image generation.
+		return parent::getBaseCacheKey() . '_no_image_output';
 	}
 
 	/**
@@ -289,17 +282,10 @@ class OllamaModelMetadataDirectory extends AbstractApiBasedModelMetadataDirector
 			return $this->buildTextToSpeechModelMetadata( $model_name, $model_voices );
 		}
 
-		$is_image_generation_model = in_array( 'image', $model_capabilities, true );
-		if ( $is_image_generation_model && ! $this->isImageGenerationEnabled() ) {
-			// Ollama may still report the model capability even when the server cannot run it.
-			// Only use the experimental runner when the operator has verified this host supports it.
-			return null;
-		}
-
 		$is_embedding_model = in_array( 'embedding', $model_capabilities, true )
 			&& ! in_array( 'completion', $model_capabilities, true );
 
-		if ( $is_embedding_model && ! $is_image_generation_model ) {
+		if ( $is_embedding_model ) {
 			// The embedding contracts are unreleased in some SDK versions.
 			if ( ! interface_exists( EmbeddingGenerationModelInterface::class ) ) {
 				return null;
@@ -308,12 +294,8 @@ class OllamaModelMetadataDirectory extends AbstractApiBasedModelMetadataDirector
 			return $this->buildEmbeddingModelMetadata( $model_name );
 		}
 
-		// Skip other non-completion models, but keep image-generation models which may not report "completion".
-		if (
-			! empty( $model_capabilities ) &&
-			! in_array( 'completion', $model_capabilities, true ) &&
-			! $is_image_generation_model
-		) {
+		// Ignore unsupported capabilities such as image generation, but keep models that support completion.
+		if ( ! empty( $model_capabilities ) && ! in_array( 'completion', $model_capabilities, true ) ) {
 			return null;
 		}
 
@@ -335,24 +317,6 @@ class OllamaModelMetadataDirectory extends AbstractApiBasedModelMetadataDirector
 			$input_modalities_option = new SupportedOption(
 				OptionEnum::inputModalities(),
 				array( array( ModalityEnum::text() ) )
-			);
-		}
-
-		if ( $is_image_generation_model ) {
-			return new ModelMetadata(
-				$model_name,
-				$model_name,
-				array(
-					CapabilityEnum::imageGeneration(),
-				),
-				array(
-					new SupportedOption( OptionEnum::inputModalities(), array( array( ModalityEnum::text() ) ) ),
-					new SupportedOption( OptionEnum::outputModalities(), array( array( ModalityEnum::image() ) ) ),
-					new SupportedOption( OptionEnum::candidateCount() ),
-					new SupportedOption( OptionEnum::outputMimeType(), array( 'image/png' ) ),
-					new SupportedOption( OptionEnum::outputFileType(), array( FileTypeEnum::inline() ) ),
-					new SupportedOption( OptionEnum::customOptions() ),
-				)
 			);
 		}
 
@@ -533,7 +497,7 @@ class OllamaModelMetadataDirectory extends AbstractApiBasedModelMetadataDirector
 			 * Filters the request timeout for Ollama model discovery requests.
 			 *
 			 * Applies to the `/api/tags` and `/api/show` requests behind the connection
-			 * check and the model list, not to text, image, or embedding generation.
+			 * check and the model list, not to text or embedding generation.
 			 *
 			 * @since 1.3.0
 			 *
