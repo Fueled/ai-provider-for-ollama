@@ -50,7 +50,6 @@ const ERROR_COLOR = '#d63638';
 
 const CAPABILITY_LABELS: Record< string, string > = {
 	text_generation: __( 'Text generation', 'ai-provider-for-ollama' ),
-	image_generation: __( 'Image generation', 'ai-provider-for-ollama' ),
 	text_to_speech_conversion: __( 'Text-to-speech', 'ai-provider-for-ollama' ),
 	speech_generation: __( 'Speech generation', 'ai-provider-for-ollama' ),
 	music_generation: __( 'Music generation', 'ai-provider-for-ollama' ),
@@ -65,7 +64,6 @@ const CAPABILITY_LABELS: Record< string, string > = {
 const PILL_MODIFIERS: Record< string, string > = {
 	vision: 'vision',
 	tools: 'tools',
-	image_generation: 'image-generation',
 };
 
 /**

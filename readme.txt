@@ -12,14 +12,14 @@ Ollama provider for the WordPress AI Client.
 
 == Description ==
 
-This plugin provides [Ollama](https://ollama.com/) integration for the WordPress AI Client. It lets WordPress sites use large language models running locally or on a remote Ollama instance for text, image, embedding, and speech generation and other AI capabilities.
+This plugin provides [Ollama](https://ollama.com/) integration for the WordPress AI Client. It lets WordPress sites use large language models running locally or on a remote Ollama instance for text, embedding, and speech generation and other AI capabilities.
 
 Ollama exposes an [OpenAI-compatible API](https://ollama.com/blog/openai-compatibility), and this provider uses that API to communicate with any model you have pulled into Ollama (Llama, Mistral, Gemma, Phi, and many more).
 
 **Features:**
 
 * Text generation with any Ollama model
-* Image generation with supported models
+* Image input for vision-capable models
 * Embedding generation with any embedding-capable Ollama model
 * Text to speech with speech models such as phonon (Ollama 0.40.9+, Apple Silicon only)
 * Typed decisions (choice, yes/no probability, and score) with local decision models such as nimble and tev1
@@ -59,6 +59,10 @@ By default, the provider connects to `http://localhost:11434`. You can change th
 
 1. Set the `OLLAMA_HOST` environment variable (takes precedence).
 2. Go to **Settings > Ollama** in the WordPress admin and enter your host URL.
+
+= Why are image generation models not listed? =
+
+Ollama can report image generation for some models even though the server does not support it. The plugin does not offer image generation. Vision-capable text models can still accept images as input.
 
 = Where do I report security bugs found in this plugin? =
 

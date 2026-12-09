@@ -7,7 +7,6 @@ namespace Fueled\AiProviderForOllama\Tests\Integration\Provider;
 use Fueled\AiProviderForOllama\Metadata\OllamaModelMetadataDirectory;
 use Fueled\AiProviderForOllama\Models\OllamaDecisionModel;
 use Fueled\AiProviderForOllama\Models\OllamaEmbeddingGenerationModel;
-use Fueled\AiProviderForOllama\Models\OllamaImageGenerationModel;
 use Fueled\AiProviderForOllama\Models\OllamaTextGenerationModel;
 use Fueled\AiProviderForOllama\Models\OllamaTextToSpeechConversionModel;
 use Fueled\AiProviderForOllama\Provider\OllamaProvider;
@@ -177,9 +176,9 @@ class OllamaProviderTest extends TestCase {
 	}
 
 	/**
-	 * Tests that createModel() returns an OllamaImageGenerationModel for a model with imageGeneration capability.
+	 * Tests that image-only metadata cannot instantiate an image-generation model.
 	 */
-	public function test_create_model_returns_image_generation_model_for_image_generation_capability(): void {
+	public function test_create_model_rejects_image_generation_only(): void {
 		$model_metadata = new ModelMetadata(
 			'stable-diffusion',
 			'Stable Diffusion',
@@ -187,9 +186,9 @@ class OllamaProviderTest extends TestCase {
 			array()
 		);
 
-		$model = $this->invoke_create_model( $model_metadata );
-
-		$this->assertInstanceOf( OllamaImageGenerationModel::class, $model );
+		$this->expectException( RuntimeException::class );
+		$this->expectExceptionMessage( 'Unsupported model capabilities: image_generation' );
+		$this->invoke_create_model( $model_metadata );
 	}
 
 	/**
@@ -265,9 +264,9 @@ class OllamaProviderTest extends TestCase {
 	}
 
 	/**
-	 * Tests that createModel() prefers imageGeneration over textGeneration when both capabilities are present.
+	 * Tests that createModel() uses text generation when both capabilities are present.
 	 */
-	public function test_create_model_prefers_image_generation_over_text_generation(): void {
+	public function test_create_model_uses_text_generation_for_mixed_capabilities(): void {
 		$model_metadata = new ModelMetadata(
 			'multi-model',
 			'Multi Model',
@@ -277,7 +276,7 @@ class OllamaProviderTest extends TestCase {
 
 		$model = $this->invoke_create_model( $model_metadata );
 
-		$this->assertInstanceOf( OllamaImageGenerationModel::class, $model );
+		$this->assertInstanceOf( OllamaTextGenerationModel::class, $model );
 	}
 
 	/**
