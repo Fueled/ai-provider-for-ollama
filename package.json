@@ -33,13 +33,13 @@
     "wp-env": "wp-env"
   },
   "devDependencies": {
-    "@playwright/test": "^1.57.0",
+    "@playwright/test": "^1.65.2",
     "@types/react": "^18.3.27",
     "@types/react-dom": "^18.3.7",
-    "@wordpress/e2e-test-utils-playwright": "^3.1.0",
-    "@wordpress/env": "^12.2.0",
-    "@wordpress/prettier-config": "^5.0.0",
-    "@wordpress/scripts": "^37.2.0",
+    "@wordpress/e2e-test-utils-playwright": "^3.4.0",
+    "@wordpress/env": "^12.3.0",
+    "@wordpress/prettier-config": "^5.3.0",
+    "@wordpress/scripts": "^37.3.0",
     "filenamify": "^7.0.3",
     "typescript": "^5.9.3",
     "webpack-remove-empty-scripts": "^1.1.1"
