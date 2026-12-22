@@ -1,10 +1,8 @@
 === AI Provider for Ollama ===
 Contributors:      fueled, 10up, dkotter, jeffpaul
 Tags:              ai, ollama, llm, local-ai, connector
-Requires at least: 7.1
 Tested up to:      7.2
 Stable tag:        1.4.0
-Requires PHP:      8.2
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,8 +29,7 @@ Ollama exposes an [OpenAI-compatible API](https://ollama.com/blog/openai-compati
 
 **Requirements:**
 
-* PHP 8.2 or higher
-* WordPress 7.1 or higher
+* [php-ai-client](https://github.com/WordPress/php-ai-client) `^1.3` or WordPress 7.1+
 * Ollama running locally or on a remote server (like Ollama Cloud)
 
 == Installation ==
