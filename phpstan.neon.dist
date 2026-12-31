@@ -35,7 +35,6 @@ parameters:
 			- includes/Metadata/OllamaModelMetadataDirectory.php
 			- includes/Models/OllamaDecisionModel.php
 			- includes/Models/OllamaEmbeddingGenerationModel.php
-			- includes/Models/OllamaImageGenerationModel.php
 			- includes/Models/OllamaTextGenerationModel.php
 			- includes/Models/OllamaTextToSpeechConversionModel.php
 			- includes/Models/Traits/OllamaRequestOptionsTrait.php

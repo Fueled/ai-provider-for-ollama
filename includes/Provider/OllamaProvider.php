@@ -7,7 +7,6 @@ namespace Fueled\AiProviderForOllama\Provider;
 use Fueled\AiProviderForOllama\Metadata\OllamaModelMetadataDirectory;
 use Fueled\AiProviderForOllama\Models\OllamaDecisionModel;
 use Fueled\AiProviderForOllama\Models\OllamaEmbeddingGenerationModel;
-use Fueled\AiProviderForOllama\Models\OllamaImageGenerationModel;
 use Fueled\AiProviderForOllama\Models\OllamaTextGenerationModel;
 use Fueled\AiProviderForOllama\Models\OllamaTextToSpeechConversionModel;
 use WordPress\AiClient\AiClient;
@@ -112,12 +111,6 @@ class OllamaProvider extends AbstractApiProvider {
 		ProviderMetadata $provider_metadata
 	): ModelInterface {
 
-		$capabilities_string_list = $model_metadata->toArray()[ ModelMetadata::KEY_SUPPORTED_CAPABILITIES ];
-
-		if ( in_array( 'image_generation', $capabilities_string_list, true ) ) {
-			return new OllamaImageGenerationModel( $model_metadata, $provider_metadata );
-		}
-
 		$capabilities = $model_metadata->getSupportedCapabilities();
 		foreach ( $capabilities as $capability ) {
 			if ( $capability->isTextGeneration() ) {
@@ -157,9 +150,9 @@ class OllamaProvider extends AbstractApiProvider {
 		// Provider description support was added in 1.2.0.
 		if ( version_compare( AiClient::VERSION, '1.2.0', '>=' ) ) {
 			if ( function_exists( '__' ) ) {
-				$provider_meta[] = __( 'Text, image, embedding, and speech generation with Ollama, either running locally or on Ollama Cloud.', 'ai-provider-for-ollama' );
+				$provider_meta[] = __( 'Text, embedding, and speech generation with Ollama, either running locally or on Ollama Cloud. Vision-capable models accept images as input.', 'ai-provider-for-ollama' );
 			} else {
-				$provider_meta[] = 'Text, image, embedding, and speech generation with Ollama, either running locally or on Ollama Cloud.';
+				$provider_meta[] = 'Text, embedding, and speech generation with Ollama, either running locally or on Ollama Cloud. Vision-capable models accept images as input.';
 			}
 		}
 
